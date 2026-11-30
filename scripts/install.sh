@@ -17,7 +17,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$here/tool.env"
 
 # renovate: datasource=github-releases depName=sigstore/cosign
-COSIGN_VERSION=3.1.4
+COSIGN_VERSION=3.1.6
 OIDC_ISSUER=https://token.actions.githubusercontent.com
 
 die() {
