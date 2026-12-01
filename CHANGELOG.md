@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/sassdavid/tfcensus-action/compare/v1.2.1...v1.3.0) (2026-12-01)
+
+
+### Features
+
+* **deps:** update dependency sassdavid/tfcensus to v0.10.0 ([#39](https://github.com/sassdavid/tfcensus-action/issues/39)) ([80bd9e3](https://github.com/sassdavid/tfcensus-action/commit/80bd9e3a53c9aaa7a2e025a4a7916ddfa3863386))
+
+
+### Bug Fixes
+
+* **deps:** update dependency sassdavid/tfcensus to v0.10.1 ([#50](https://github.com/sassdavid/tfcensus-action/issues/50)) ([020a249](https://github.com/sassdavid/tfcensus-action/commit/020a249d829135cb5fd81e752d649786febbb72d))
+* retry release downloads that GitHub answers with status 618 ([#46](https://github.com/sassdavid/tfcensus-action/issues/46)) ([789c38c](https://github.com/sassdavid/tfcensus-action/commit/789c38c3c8baa226292c531fcf6a2b80970e3163))
+
 ## [1.2.1](https://github.com/sassdavid/tfcensus-action/compare/v1.2.0...v1.2.1) (2026-11-23)
 
 
