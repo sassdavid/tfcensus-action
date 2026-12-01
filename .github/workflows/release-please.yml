@@ -15,13 +15,26 @@ concurrency:
 
 jobs:
   release-please:
+    # The app key is a secret of this environment, whose deployment branches are main only.
+    environment: renovate
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: write # create the release PR branch, tag and draft release
-      pull-requests: write # open and update the release PR
+    permissions: {} # release-please works with the app token below
     steps:
+      # CI runs on a pull request that GITHUB_TOKEN opens only after someone approves it (GitHub
+      # changelog, 2026-06-11), so release-please acts as the sassdavid-renovate app (the tool
+      # repos' engineering ADR-0018). Installation token for this repository only, expiring after 1
+      # hour.
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          permission-contents: write # the release PR branch, the tag and the draft release
+          permission-pull-requests: write # open, update and label the release PR
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
+          token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
