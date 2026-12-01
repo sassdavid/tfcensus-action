@@ -145,3 +145,22 @@ jobs:
           OUT_VERSION: ${{ steps.action.outputs.version }}
           OUT_PATH: ${{ steps.action.outputs.path }}
         run: bash scripts/test-outputs.sh
+
+  # The check of this workflow that the main ruleset requires (the tool repos' engineering
+  # ADR-0018). A skipped required check counts as passed, so the gate runs always(), also when the
+  # run was cancelled, and passes only when every job it needs succeeded. needs lists every other
+  # job in this file.
+  ci-ok:
+    if: always()
+    needs: [platforms, lint, test, action, action-cosign]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: every job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS" | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -e 'length > 0 and all(.[]; .result == "success")' <<<"$NEEDS" >/dev/null
