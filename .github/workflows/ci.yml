@@ -2,16 +2,47 @@ name: ci
 
 on:
   pull_request:
+    # labeled: adding ci:fulltest reruns the workflow with macOS (see the platforms job).
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
 
 permissions: {}
 
+# A new push to a pull request cancels its older run. Every push to main gets a group of its own,
+# because a group keeps only one pending run and a newer run would replace it, leaving that commit
+# untested (the tool repos' engineering ADR-0018).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # GitHub's macOS arm64 runners are often not acquired, which cancels the job before it starts
+  # (the tool repos' engineering ADR-0018). Pull requests test on ubuntu and windows. Pushes to
+  # main, the release-please PR and pull requests labelled ci:fulltest add macos.
+  platforms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      os: ${{ steps.os.outputs.os }}
+    steps:
+      - id: os
+        env:
+          FULL: >-
+            ${{ github.event_name != 'pull_request'
+            || startsWith(github.head_ref, 'release-please--')
+            || contains(github.event.pull_request.labels.*.name, 'ci:fulltest') }}
+        run: |
+          set -euo pipefail
+          if [[ "$FULL" == true ]]; then
+            os='["ubuntu-latest","macos-latest","windows-latest"]'
+          else
+            os='["ubuntu-latest","windows-latest"]'
+          fi
+          echo "os=$os" >>"$GITHUB_OUTPUT"
+          echo "platforms: $os" >>"$GITHUB_STEP_SUMMARY"
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -33,10 +64,11 @@ jobs:
   # scripts/test-run.sh: report and comment mode with a stub binary, fork pull requests included.
   test:
     name: test (${{ matrix.os }})
+    needs: platforms
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(needs.platforms.outputs.os) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     permissions:
@@ -58,10 +90,11 @@ jobs:
   # The action as a user runs it: no mise, no cosign, only what the runner image has.
   action:
     name: action (${{ matrix.os }}, ${{ matrix.verify }})
+    needs: platforms
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(needs.platforms.outputs.os) }}
         verify: [attestation, checksum]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
@@ -85,10 +118,11 @@ jobs:
   # verify: cosign with mise on PATH and no cosign: install.sh runs cosign through mise exec.
   action-cosign:
     name: action (${{ matrix.os }}, cosign through mise)
+    needs: platforms
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(needs.platforms.outputs.os) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     permissions:
