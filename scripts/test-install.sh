@@ -2,7 +2,7 @@
 # Tests scripts/install.sh against the real release of the pinned version: each verify mode
 # installs a binary that runs, a tampered archive fails every mode, and a tampered archive with a
 # rewritten checksums.txt fails attestation and cosign. Needs network access, gh logged in (or
-# GH_TOKEN), and cosign or mise. mise run test runs it; so does CI on every OS.
+# GH_TOKEN), and cosign or mise. mise run test runs it; so does CI on each OS it tests.
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
