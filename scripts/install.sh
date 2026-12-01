@@ -96,8 +96,15 @@ fetch() {
     cp "$ACTION_TEST_DOWNLOAD_DIR/$1" "$dl/$1" || die 1 "$1 not found in $ACTION_TEST_DOWNLOAD_DIR"
     return
   fi
-  curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$dl/$1" \
-    "https://github.com/$TOOL_REPO/releases/download/v$version/$1" || die 1 "can't download $1 of $TOOL_REPO v$version"
+  # GitHub's release CDN sometimes answers with the nonstandard status 618 (jwt:expired), which
+  # curl --retry leaves alone. A new request gets a fresh redirect, so try up to 4 times.
+  local attempt
+  for attempt in 1 2 3 4; do
+    curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$dl/$1" \
+      "https://github.com/$TOOL_REPO/releases/download/v$version/$1" && return
+    ((attempt == 4)) || sleep "$attempt"
+  done
+  die 1 "can't download $1 of $TOOL_REPO v$version"
 }
 
 log "$TOOL_NAME $version ($os/$arch), verify=$verify"
