@@ -75,10 +75,26 @@ expect "unknown verify" 2 "verify must be" VERIFY=none
 expect "bad version" 2 "version must be" VERSION=1.2
 expect "path in version" 2 "version must be" VERSION=../../1.0.0
 
+# The first download fails the way GitHub's release CDN fails with status 618; install.sh retries.
+flaky=$work/flaky
+mkdir "$flaky"
+real_curl=$(command -v curl)
+cat >"$flaky/curl" <<EOF
+#!/usr/bin/env bash
+if [[ ! -e "$flaky/failed" ]]; then
+  : >"$flaky/failed"
+  echo "curl: (22) The requested URL returned error: 618" >&2
+  exit 22
+fi
+exec "$real_curl" "\$@"
+EOF
+chmod +x "$flaky/curl"
+expect "retry after a 618 answer" 0 "sha256 matches" PATH="$flaky:$PATH" VERIFY=checksum
+
 real=$work/real
 mkdir "$real"
 for f in checksums.txt checksums.txt.sigstore.json "$archive"; do
-  curl -fsSL --retry 3 -o "$real/$f" "https://github.com/$TOOL_REPO/releases/download/v$version/$f"
+  curl -fsSL --retry 3 --retry-all-errors -o "$real/$f" "https://github.com/$TOOL_REPO/releases/download/v$version/$f"
 done
 
 # The archive changes, checksums.txt doesn't: every mode stops at sha256.
