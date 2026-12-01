@@ -3,7 +3,7 @@
 [tools]
 go = "1.27.4"
 "go:github.com/sassdavid/tfcensus/scripts/proselint" = "v0.10.1"
-jactionlint = "v2.6.0"
+jactionlint = "v2.7.0"
 
 [tasks.check]
 description = "Lint and the tests: the single verification command"
