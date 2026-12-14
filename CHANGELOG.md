@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/sassdavid/tfcensus-action/compare/v1.3.0...v1.3.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update dependency sassdavid/tfcensus to v0.10.2 ([#57](https://github.com/sassdavid/tfcensus-action/issues/57)) ([ba71a3c](https://github.com/sassdavid/tfcensus-action/commit/ba71a3cd36b6e8ad7cf521356d073e9c11c732fd))
+
 ## [1.3.0](https://github.com/sassdavid/tfcensus-action/compare/v1.2.1...v1.3.0) (2026-12-01)
 
 
