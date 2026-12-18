@@ -53,8 +53,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0, installs terragrunt and terraform
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2, installs terragrunt and terraform
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.DRIFT_ROLE_ARN }}
           aws-region: eu-west-1
@@ -159,7 +159,7 @@ check that `verify` names. There is no option to skip verification.
 ## Development
 
 ```sh
-mise run check          # jactionlint, shellcheck, prose lint, install tests (network and gh), run tests
+mise run check          # arbitre, shellcheck, prose lint, install tests (network and gh), run tests
 mise run sibling:diff   # compare the files shared with tfcensus-action and tfcensus
 ```
 

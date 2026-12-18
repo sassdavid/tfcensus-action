@@ -6,7 +6,7 @@ keeps one pull request comment. The milestone is M14 in tfcensus's
 `docs/plan/roadmap-research.md#github-action`.
 
 ## Verify (run before claiming anything works)
-- `mise run check`: jactionlint (workflows and `action.yml`), shellcheck, the prose lint,
+- `mise run check`: arbitre (workflows and `action.yml`), shellcheck, the prose lint,
   `scripts/test-install.sh` (needs network and `gh`) and `scripts/test-run.sh` (offline, a stub
   binary). Must pass before every commit.
 - Report and comment mode are proven on `sassdavid/action-test` (`~/src/github/action-test`):

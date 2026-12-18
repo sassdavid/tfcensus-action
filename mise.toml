@@ -3,7 +3,7 @@
 [tools]
 go = "1.27.5"
 "go:github.com/sassdavid/tfcensus/scripts/proselint" = "v0.10.2"
-jactionlint = "v2.7.1"
+arbitre = "3.0.0"
 
 [tasks.check]
 description = "Lint and the tests: the single verification command"
@@ -14,8 +14,8 @@ description = "All linters: GitHub workflows and action.yml, shell scripts, pros
 depends = ["lint:actions", "lint:shell", "lint:prose"]
 
 [tasks."lint:actions"]
-description = "jactionlint on the workflows (.github/jactionlint.yaml); annotations in GitHub Actions"
-run = "jactionlint ${GITHUB_ACTIONS:+--format github}"
+description = "arbitre on the workflows (.github/arbitre.yaml); annotations in GitHub Actions"
+run = "arbitre ${GITHUB_ACTIONS:+--format github}"
 
 [tasks."lint:shell"]
 description = "shellcheck on the scripts, following tool.env"
